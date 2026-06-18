@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movo Notifications</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+
+/* BODY */
+body{
+  margin:0;
+  font-family:Arial;
+  background:#fafafa;
+  padding-bottom:70px;
+}
+
+/* TOP BAR */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px;
+  background:white;
+  border-bottom:1px solid #eee;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.logo{
+  font-weight:bold;
+  color:#1e73ff;
+  font-size:18px;
+}
+
+/* NOTIFICATIONS LIST */
+.container{
+  max-width:500px;
+  margin:auto;
+  padding:10px;
+}
+
+/* ITEM */
+.notification{
+  display:flex;
+  align-items:center;
+  background:white;
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+/* ICON */
+.icon{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-right:10px;
+  font-size:18px;
+  color:white;
+}
+
+/* COLORS */
+.like{ background:#ff3b5c; }
+.follow{ background:#1e73ff; }
+.comment{ background:#ffa500; }
+.system{ background:#444; }
+
+/* TEXT */
+.text{
+  font-size:14px;
+}
+
+.time{
+  font-size:11px;
+  color:gray;
+  margin-top:2px;
+}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  width:100%;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:10px 0;
+  border-top:1px solid #eee;
+}
+
+.bottom-nav i{
+  font-size:20px;
+  color:#222;
+  cursor:pointer;
+}
+
+.bottom-nav i:hover{
+  color:#1e73ff;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">Notifications</div>
+  <i class="fa-regular fa-bell"></i>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="container" id="list"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+
+  <i class="fa-solid fa-house" onclick="goHome()"></i>
+  <i class="fa-solid fa-magnifying-glass" onclick="goSearch()"></i>
+  <i class="fa-solid fa-compass" onclick="goExplore()"></i>
+  <i class="fa-regular fa-message" onclick="goMessages()"></i>
+  <i class="fa-regular fa-bell" onclick="goNotifications()"></i>
+
+</div>
+
+<script>
+
+let currentUser = JSON.parse(localStorage.getItem("movo_currentUser"));
+if(!currentUser){ window.location.href="auth.html"; }
+
+let notifications = JSON.parse(localStorage.getItem("movo_notifications")) || [];
+
+/* DEMO NOTIFICATIONS */
+if(notifications.length === 0){
+notifications = [
+{type:"like", text:"Drake liked your post", time:"2m ago"},
+{type:"follow", text:"Rihanna started following you", time:"10m ago"},
+{type:"comment", text:"Nicki commented: 🔥🔥🔥", time:"1h ago"},
+{type:"system", text:"Welcome to Movo 🎬", time:"Today"}
+];
+
+localStorage.setItem("movo_notifications", JSON.stringify(notifications));
+}
+
+/* LOAD */
+function loadNotifications(){
+
+let box = document.getElementById("list");
+box.innerHTML = "";
+
+notifications.forEach(n=>{
+
+let icon = "";
+
+if(n.type === "like") icon = "fa-heart";
+if(n.type === "follow") icon = "fa-user-plus";
+if(n.type === "comment") icon = "fa-comment";
+if(n.type === "system") icon = "fa-bolt";
+
+let colorClass = n.type;
+
+box.innerHTML += `
+<div class="notification">
+
+  <div class="icon ${colorClass}">
+    <i class="fa-solid ${icon}"></i>
+  </div>
+
+  <div>
+    <div class="text">${n.text}</div>
+    <div class="time">${n.time}</div>
+  </div>
+
+</div>
+`;
+
+});
+
+}
+
+/* NAV */
+function goHome(){ window.location.href="index.html"; }
+function goSearch(){ window.location.href="search.html"; }
+function goExplore(){ window.location.href="explore.html"; }
+function goMessages(){ window.location.href="messages.html"; }
+function goNotifications(){ window.location.href="notifications.html"; }
+
+loadNotifications();
+
+</script>
+
+</body>
+</html>

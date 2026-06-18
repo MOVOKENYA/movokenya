@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movo Auth</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(135deg,#eaf2ff,#ffffff);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.auth-card{
+  width:90%;
+  max-width:380px;
+  background:white;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.logo{
+  font-size:30px;
+  font-weight:bold;
+  color:#1e73ff;
+  margin-bottom:10px;
+}
+
+h2{
+  margin:10px 0;
+  color:#333;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border:1px solid #ddd;
+  border-radius:8px;
+  outline:none;
+}
+
+input:focus{
+  border-color:#1e73ff;
+}
+
+button{
+  width:100%;
+  padding:12px;
+  background:#1e73ff;
+  color:white;
+  border:none;
+  border-radius:8px;
+  margin-top:10px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+button:hover{
+  background:#0f5ed7;
+}
+
+.switch{
+  margin-top:12px;
+  font-size:14px;
+  color:#1e73ff;
+  cursor:pointer;
+}
+
+.age-warning{
+  font-size:12px;
+  color:red;
+  margin-top:5px;
+}
+
+.icon{
+  font-size:40px;
+  color:#1e73ff;
+  margin-bottom:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="auth-card">
+
+<div class="icon">
+  <i class="fa-solid fa-play"></i>
+</div>
+
+<div class="logo">Movo</div>
+
+<!-- LOGIN -->
+<div id="loginBox">
+
+<h2>Login</h2>
+
+<input id="loginUser" placeholder="Email or Username">
+<input id="loginPass" type="password" placeholder="Password">
+
+<button onclick="login()">Login</button>
+
+<div class="switch" onclick="toggle()">Don’t have an account? Sign up</div>
+
+</div>
+
+<!-- SIGNUP -->
+<div id="signupBox" style="display:none">
+
+<h2>Create Account</h2>
+
+<input id="name" placeholder="Full Name">
+<input id="username" placeholder="Username">
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<input id="age" type="number" placeholder="Age">
+
+<div class="age-warning">
+You must be 18+ to use Movo
+</div>
+
+<button onclick="signup()">Sign Up</button>
+
+<div class="switch" onclick="toggle()">Already have an account? Login</div>
+
+</div>
+
+</div>
+
+<script>
+
+function toggle(){
+  let login = document.getElementById("loginBox");
+  let signup = document.getElementById("signupBox");
+
+  if(login.style.display === "none"){
+    login.style.display = "block";
+    signup.style.display = "none";
+  } else {
+    login.style.display = "none";
+    signup.style.display = "block";
+  }
+}
+
+/* SIGNUP */
+function signup(){
+
+let age = document.getElementById("age").value;
+
+if(age < 18){
+  alert("You must be 18+ to join Movo");
+  return;
+}
+
+let users = JSON.parse(localStorage.getItem("movo_users")) || [];
+
+let user = {
+  name: name.value,
+  username: username.value,
+  email: email.value,
+  password: password.value,
+  followers: [],
+  following: [],
+  posts: []
+};
+
+users.push(user);
+
+localStorage.setItem("movo_users", JSON.stringify(users));
+
+alert("Account created!");
+toggle();
+}
+
+/* LOGIN */
+function login(){
+
+let users = JSON.parse(localStorage.getItem("movo_users")) || [];
+
+let found = users.find(u =>
+  (u.email === loginUser.value || u.username === loginUser.value)
+  && u.password === loginPass.value
+);
+
+if(!found){
+  alert("Invalid login");
+  return;
+}
+
+localStorage.setItem("movo_currentUser", JSON.stringify(found));
+
+window.location.href = "index.html";
+}
+
+</script>
+
+</body>
+</html>

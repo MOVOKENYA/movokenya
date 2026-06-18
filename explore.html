@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movo Explore</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+
+/* BODY */
+body{
+  margin:0;
+  font-family:Arial;
+  background:#fafafa;
+  padding-bottom:70px; /* space for nav */
+}
+
+/* TOP BAR */
+.topbar{
+  background:white;
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid #eee;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.topbar b{
+  color:#1e73ff;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px;
+  padding:2px;
+}
+
+/* ITEM */
+.item{
+  position:relative;
+  width:100%;
+  aspect-ratio:1/1;
+  overflow:hidden;
+  cursor:pointer;
+}
+
+.item img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:0.2s;
+}
+
+.item:hover img{
+  transform:scale(1.05);
+}
+
+/* BLUR LOCK */
+.blur{
+  filter:blur(12px);
+}
+
+/* LOCK ICON */
+.lock{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  color:white;
+  font-size:20px;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.8);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:100;
+}
+
+.modal-content{
+  background:white;
+  width:90%;
+  max-width:400px;
+  border-radius:12px;
+  overflow:hidden;
+}
+
+.modal-content img{
+  width:100%;
+}
+
+.modal-text{
+  padding:10px;
+}
+
+.close{
+  position:absolute;
+  top:15px;
+  right:15px;
+  color:white;
+  font-size:25px;
+  cursor:pointer;
+}
+
+.unlock-btn{
+  background:#1e73ff;
+  color:white;
+  border:none;
+  padding:10px;
+  width:100%;
+  cursor:pointer;
+  border-radius:8px;
+}
+
+/* ===================== */
+/* BOTTOM NAV */
+/* ===================== */
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:10px 0;
+  border-top:1px solid #eee;
+  z-index:1000;
+}
+
+.bottom-nav a{
+  color:#444;
+  font-size:20px;
+  text-decoration:none;
+}
+
+.bottom-nav a.active i{
+  color:#1e73ff;
+}
+
+.bottom-nav i{
+  transition:0.2s;
+}
+
+.bottom-nav i:hover{
+  color:#1e73ff;
+  transform:scale(1.1);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <b>Explore</b>
+  <i class="fa-solid fa-compass"></i>
+</div>
+
+<!-- GRID -->
+<div class="grid" id="grid"></div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="close" onclick="closeModal()">×</div>
+
+  <div class="modal-content" id="modalContent"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+
+  <a href="index.html">
+    <i class="fa-solid fa-house"></i>
+  </a>
+
+  <a href="search.html">
+    <i class="fa-solid fa-magnifying-glass"></i>
+  </a>
+
+  <a href="explore.html" class="active">
+    <i class="fa-solid fa-compass"></i>
+  </a>
+
+  <a href="messages.html">
+    <i class="fa-regular fa-message"></i>
+  </a>
+
+  <a href="notifications.html">
+    <i class="fa-regular fa-bell"></i>
+  </a>
+
+</div>
+
+<script>
+
+let currentUser = JSON.parse(localStorage.getItem("movo_currentUser"));
+if(!currentUser){ window.location.href="auth.html"; }
+
+let posts = JSON.parse(localStorage.getItem("movo_posts"));
+
+/* PROP POSTS */
+if(!posts || posts.length === 0){
+
+posts = [
+{
+user:"NickiMinaj",
+img:"https://images.unsplash.com/photo-1521335629791-ce4aec67dd47",
+caption:"Nicki Minaj exclusive 🔥",
+unlockedBy:[]
+},
+{
+user:"Drake",
+img:"https://images.unsplash.com/photo-1511367461989-f85a21fda167",
+caption:"Drake vibes 🎤",
+unlockedBy:[]
+},
+{
+user:"Rihanna",
+img:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1",
+caption:"Rihanna mood 💎",
+unlockedBy:[]
+},
+{
+user:"Movo",
+img:"https://images.unsplash.com/photo-1526498460520-4c246339dccb",
+caption:"Welcome to Movo 🔥",
+unlockedBy:[]
+}
+];
+
+localStorage.setItem("movo_posts", JSON.stringify(posts));
+}
+
+/* LOAD GRID */
+function loadGrid(){
+
+let grid=document.getElementById("grid");
+grid.innerHTML="";
+
+posts.forEach((p,i)=>{
+
+let unlocked = p.unlockedBy?.includes(currentUser.email);
+
+grid.innerHTML+=`
+
+<div class="item" onclick="openPost(${i})">
+
+<img src="${p.img}" class="${unlocked?'':'blur'}">
+
+${!unlocked?`<div class="lock"><i class="fa-solid fa-lock"></i></div>`:""}
+
+</div>
+
+`;
+
+});
+
+}
+
+/* OPEN POST */
+function openPost(i){
+
+let p = posts[i];
+let unlocked = p.unlockedBy?.includes(currentUser.email);
+
+document.getElementById("modalContent").innerHTML=`
+
+<img src="${p.img}" class="${unlocked?'':'blur'}">
+
+<div class="modal-text">
+
+<b>${p.user}</b><br><br>
+${p.caption || ""}
+
+<br><br>
+
+${!unlocked?`
+<button class="unlock-btn" onclick="unlock(${i})">Unlock Content</button>
+`:""}
+
+</div>
+
+`;
+
+document.getElementById("modal").style.display="flex";
+}
+
+/* UNLOCK */
+function unlock(i){
+posts[i].unlockedBy = posts[i].unlockedBy || [];
+posts[i].unlockedBy.push(currentUser.email);
+
+localStorage.setItem("movo_posts", JSON.stringify(posts));
+closeModal();
+loadGrid();
+}
+
+/* CLOSE */
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+/* INIT */
+loadGrid();
+
+</script>
+
+</body>
+</html>

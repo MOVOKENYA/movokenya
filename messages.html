@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movo Messages</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#fafafa;
+padding-bottom:70px;
+}
+
+/* TOP */
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:12px;
+background:white;
+border-bottom:1px solid #eee;
+position:sticky;
+top:0;
+z-index:10;
+}
+
+.left-top{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.logo{
+font-weight:bold;
+color:#1e73ff;
+font-size:18px;
+}
+
+.back{
+display:none;
+cursor:pointer;
+font-size:18px;
+}
+
+/* INBOX */
+.inbox{
+max-width:500px;
+margin:auto;
+}
+
+.chat-user{
+display:flex;
+gap:10px;
+align-items:center;
+padding:12px;
+background:white;
+border-bottom:1px solid #eee;
+cursor:pointer;
+}
+
+.chat-user:hover{
+background:#f5f5f5;
+}
+
+.chat-user img{
+width:40px;
+height:40px;
+border-radius:50%;
+}
+
+/* CHAT */
+.chat-view{
+display:none;
+max-width:500px;
+margin:auto;
+padding:10px;
+}
+
+.msg{
+display:flex;
+margin:6px 0;
+}
+
+.left{justify-content:flex-start;}
+.right{justify-content:flex-end;}
+
+.bubble{
+padding:10px;
+max-width:70%;
+border-radius:15px;
+font-size:14px;
+}
+
+.left .bubble{
+background:white;
+border:1px solid #eee;
+}
+
+.right .bubble{
+background:#1e73ff;
+color:white;
+}
+
+/* INPUT */
+.input-area{
+position:fixed;
+bottom:60px;
+width:100%;
+display:none;
+padding:10px;
+background:white;
+border-top:1px solid #eee;
+}
+
+.input-area input{
+flex:1;
+width:80%;
+padding:10px;
+border-radius:20px;
+border:1px solid #ddd;
+outline:none;
+}
+
+.input-area button{
+margin-left:8px;
+background:#1e73ff;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:20px;
+}
+
+/* BOTTOM NAV */
+.bottom-nav{
+position:fixed;
+bottom:0;
+width:100%;
+background:white;
+display:flex;
+justify-content:space-around;
+padding:10px 0;
+border-top:1px solid #eee;
+}
+
+.bottom-nav i{
+font-size:20px;
+cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+
+<div class="left-top">
+
+<i class="fa-solid fa-arrow-left back" id="backBtn" onclick="backToInbox()"></i>
+
+<div class="logo">Messages</div>
+
+</div>
+
+<i class="fa-solid fa-pen"></i>
+
+</div>
+
+<!-- INBOX -->
+<div class="inbox" id="inbox"></div>
+
+<!-- CHAT -->
+<div class="chat-view" id="chatView">
+<div id="chatBox"></div>
+</div>
+
+<!-- INPUT -->
+<div class="input-area" id="inputArea">
+<input id="msgInput" placeholder="Type message...">
+<button onclick="sendMessage()">Send</button>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+<i class="fa-solid fa-house" onclick="goHome()"></i>
+<i class="fa-solid fa-magnifying-glass" onclick="goSearch()"></i>
+<i class="fa-solid fa-compass" onclick="goExplore()"></i>
+<i class="fa-regular fa-message"></i>
+<i class="fa-regular fa-bell" onclick="goNotifications()"></i>
+</div>
+
+<script>
+
+let currentUser = JSON.parse(localStorage.getItem("movo_currentUser"));
+
+if(!currentUser){
+location.href="auth.html";
+}
+
+/* MESSAGES */
+let messages = JSON.parse(localStorage.getItem("movo_messages")) || [];
+
+/* GET CHAT USERS */
+function getChats(){
+let users = new Set();
+
+messages.forEach(m=>{
+if(m.from === currentUser.username) users.add(m.to);
+if(m.to === currentUser.username) users.add(m.from);
+});
+
+return [...users];
+}
+
+let activeUser = null;
+
+/* LOAD INBOX */
+function loadInbox(){
+
+let box = document.getElementById("inbox");
+box.innerHTML="";
+
+let chats = getChats();
+
+if(chats.length === 0){
+box.innerHTML="<p style='padding:10px'>No messages yet</p>";
+return;
+}
+
+chats.forEach(u=>{
+box.innerHTML += `
+<div class="chat-user" onclick="openChat('${u}')">
+<img src="https://i.pravatar.cc/150?u=${u}">
+<div>
+<b>${u}</b><br>
+<small>Tap to chat</small>
+</div>
+</div>
+`;
+});
+}
+
+/* OPEN CHAT */
+function openChat(user){
+
+activeUser = user;
+
+/* UI SWITCH */
+document.getElementById("inbox").style.display="none";
+document.getElementById("chatView").style.display="block";
+document.getElementById("inputArea").style.display="flex";
+document.getElementById("backBtn").style.display="block";
+
+loadChat();
+}
+
+/* LOAD CHAT */
+function loadChat(){
+
+let box = document.getElementById("chatBox");
+box.innerHTML="";
+
+messages
+.filter(m =>
+(m.from === currentUser.username && m.to === activeUser) ||
+(m.to === currentUser.username && m.from === activeUser)
+)
+.forEach(m=>{
+
+let mine = m.from === currentUser.username;
+
+box.innerHTML += `
+<div class="msg ${mine ? 'right' : 'left'}">
+<div class="bubble">${m.text}</div>
+</div>
+`;
+
+});
+}
+
+/* SEND MESSAGE */
+function sendMessage(){
+
+let input = document.getElementById("msgInput");
+let text = input.value.trim();
+
+if(!text || !activeUser) return;
+
+messages.push({
+from: currentUser.username,
+to: activeUser,
+text:text
+});
+
+localStorage.setItem("movo_messages", JSON.stringify(messages));
+
+input.value="";
+loadChat();
+}
+
+/* BACK */
+function backToInbox(){
+
+activeUser = null;
+
+document.getElementById("inbox").style.display="block";
+document.getElementById("chatView").style.display="none";
+document.getElementById("inputArea").style.display="none";
+document.getElementById("backBtn").style.display="none";
+
+loadInbox();
+}
+
+/* NAV */
+function goHome(){ location.href="index.html"; }
+function goSearch(){ location.href="search.html"; }
+function goExplore(){ location.href="explore.html"; }
+function goNotifications(){ location.href="notifications.html"; }
+
+/* INIT */
+loadInbox();
+
+</script>
+
+</body>
+</html>

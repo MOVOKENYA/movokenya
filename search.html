@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movo - Search</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+
+/* BODY */
+body{
+  margin:0;
+  font-family:Arial;
+  background:#fafafa;
+  padding-bottom:70px; /* space for bottom nav */
+}
+
+/* TOP BAR */
+.topbar{
+  background:white;
+  padding:12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #eee;
+  position:sticky;
+  top:0;
+}
+
+.topbar b{
+  color:#1e73ff;
+}
+
+/* SEARCH BOX */
+.search-box{
+  padding:10px;
+  background:white;
+  border-bottom:1px solid #eee;
+}
+
+.search-box input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  outline:none;
+}
+
+.search-box input:focus{
+  border-color:#1e73ff;
+}
+
+/* RESULTS */
+.results{
+  max-width:500px;
+  margin:auto;
+  padding:10px;
+}
+
+/* USER CARD */
+.user-card{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:white;
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:12px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.05);
+}
+
+.user-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.user-left img{
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  object-fit:cover;
+}
+
+.username{
+  font-weight:bold;
+}
+
+.follow-btn{
+  background:#1e73ff;
+  color:white;
+  border:none;
+  padding:8px 12px;
+  border-radius:20px;
+  cursor:pointer;
+  font-size:12px;
+}
+
+.follow-btn.following{
+  background:#ddd;
+  color:#333;
+}
+
+/* SUGGESTIONS */
+.suggest-title{
+  padding:10px;
+  color:#666;
+  font-size:13px;
+}
+
+/* ===================== */
+/* BOTTOM NAV */
+/* ===================== */
+
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:10px 0;
+  border-top:1px solid #eee;
+  z-index:1000;
+}
+
+.bottom-nav a{
+  color:#444;
+  font-size:20px;
+  text-decoration:none;
+}
+
+.bottom-nav a.active i{
+  color:#1e73ff;
+}
+
+.bottom-nav i{
+  transition:0.2s;
+}
+
+.bottom-nav i:hover{
+  color:#1e73ff;
+  transform:scale(1.1);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <b>Movo Search</b>
+  <i class="fa-solid fa-compass"></i>
+</div>
+
+<!-- SEARCH INPUT -->
+<div class="search-box">
+  <input id="searchInput" placeholder="Search users..." onkeyup="searchUsers()">
+</div>
+
+<!-- RESULTS -->
+<div class="results">
+
+  <div class="suggest-title">Suggested Accounts</div>
+  <div id="suggested"></div>
+
+  <div class="suggest-title">Results</div>
+  <div id="results"></div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+
+  <a href="index.html">
+    <i class="fa-solid fa-house"></i>
+  </a>
+
+  <a href="search.html" class="active">
+    <i class="fa-solid fa-magnifying-glass"></i>
+  </a>
+
+  <a href="explore.html">
+    <i class="fa-solid fa-compass"></i>
+  </a>
+
+  <a href="messages.html">
+    <i class="fa-regular fa-message"></i>
+  </a>
+
+  <a href="notifications.html">
+    <i class="fa-regular fa-bell"></i>
+  </a>
+
+</div>
+
+<script>
+
+let currentUser = JSON.parse(localStorage.getItem("movo_currentUser"));
+
+let users = JSON.parse(localStorage.getItem("movo_users")) || [];
+
+/* PROP USERS */
+if(users.length === 0){
+users = [
+{username:"NickiMinaj",name:"Nicki",followers:[]},
+{username:"Drake",name:"Drake",followers:[]},
+{username:"Rihanna",name:"Rihanna",followers:[]},
+{username:"MovoOfficial",name:"Movo",followers:[]}
+];
+
+localStorage.setItem("movo_users", JSON.stringify(users));
+}
+
+/* SUGGESTED */
+function loadSuggested(){
+let box=document.getElementById("suggested");
+box.innerHTML="";
+
+users.slice(0,4).forEach(u=>{
+box.innerHTML+=userCard(u);
+});
+}
+
+/* SEARCH */
+function searchUsers(){
+let value=document.getElementById("searchInput").value.toLowerCase();
+
+let box=document.getElementById("results");
+box.innerHTML="";
+
+if(value === "") return;
+
+let filtered = users.filter(u =>
+u.username.toLowerCase().includes(value)
+);
+
+filtered.forEach(u=>{
+box.innerHTML+=userCard(u);
+});
+}
+
+/* USER CARD */
+function userCard(u){
+
+let isFollowing = u.followers?.includes(currentUser.email);
+
+return `
+<div class="user-card">
+
+<div class="user-left">
+<img src="https://i.pravatar.cc/150?u=${u.username}">
+<div>
+<div class="username">${u.username}</div>
+<div style="font-size:12px;color:gray">${u.name || ""}</div>
+</div>
+</div>
+
+<button class="follow-btn ${isFollowing?'following':''}"
+onclick="followUser('${u.username}')">
+
+${isFollowing?'Following':'Follow'}
+
+</button>
+
+</div>
+`;
+}
+
+/* FOLLOW */
+function followUser(username){
+
+let user = users.find(u=>u.username === username);
+
+if(!user.followers){
+user.followers = [];
+}
+
+if(user.followers.includes(currentUser.email)){
+user.followers = user.followers.filter(e=>e!==currentUser.email);
+} else {
+user.followers.push(currentUser.email);
+}
+
+localStorage.setItem("movo_users", JSON.stringify(users));
+
+loadSuggested();
+searchUsers();
+}
+
+/* INIT */
+loadSuggested();
+
+</script>
+
+</body>
+</html>

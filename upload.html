@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movo Upload</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#fafafa;
+  padding-bottom:80px;
+}
+
+/* TOPBAR */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px;
+  background:white;
+  border-bottom:1px solid #eee;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.logo{
+  font-size:20px;
+  font-weight:bold;
+  color:#1e73ff;
+}
+
+.top-icons{
+  display:flex;
+  gap:15px;
+}
+
+.top-icons i{
+  cursor:pointer;
+  font-size:18px;
+}
+
+/* CONTAINER */
+.container{
+  max-width:500px;
+  margin:auto;
+  padding:15px;
+}
+
+/* UPLOAD */
+.upload-box{
+  background:white;
+  border:2px dashed #ccc;
+  border-radius:12px;
+  padding:30px;
+  text-align:center;
+  cursor:pointer;
+}
+
+.upload-box:hover{
+  border-color:#1e73ff;
+}
+
+.upload-box input{
+  display:none;
+}
+
+.preview{
+  margin-top:15px;
+}
+
+.preview img,
+.preview video{
+  width:100%;
+  border-radius:12px;
+}
+
+/* INPUTS */
+textarea,
+input[type="number"]{
+  width:100%;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:10px;
+  margin-top:12px;
+  box-sizing:border-box;
+}
+
+.settings{
+  background:white;
+  border-radius:12px;
+  margin-top:15px;
+  padding:10px;
+}
+
+.setting{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 0;
+  border-bottom:1px solid #eee;
+}
+
+.setting:last-child{
+  border-bottom:none;
+}
+
+.post-btn{
+  width:100%;
+  padding:14px;
+  background:#1e73ff;
+  color:white;
+  border:none;
+  border-radius:12px;
+  margin-top:15px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:bold;
+}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:white;
+  border-top:1px solid #eee;
+  display:flex;
+  justify-content:space-around;
+  padding:12px 0;
+}
+
+.bottom-nav i{
+  font-size:20px;
+  cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+
+  <div class="logo">MOVO Upload</div>
+
+  <div class="top-icons">
+    <i class="fa-solid fa-house" onclick="goHome()"></i>
+    <i class="fa-solid fa-compass" onclick="goExplore()"></i>
+    <i class="fa-regular fa-user" onclick="goProfile()"></i>
+  </div>
+
+</div>
+
+<div class="container">
+
+  <label class="upload-box">
+
+    <i class="fa-solid fa-cloud-arrow-up"
+       style="font-size:40px;color:#1e73ff;"></i>
+
+    <p>Select Photo or Video</p>
+
+    <input
+      type="file"
+      id="fileInput"
+      accept="image/*,video/*"
+      onchange="previewFile(event)"
+    >
+
+  </label>
+
+  <div class="preview" id="preview"></div>
+
+  <textarea
+    id="caption"
+    placeholder="Write a caption..."
+  ></textarea>
+
+  <input
+    type="number"
+    id="price"
+    placeholder="Price (optional)"
+  >
+
+  <div class="settings">
+
+    <div class="setting">
+      <span>Hide Likes</span>
+      <input type="checkbox" id="hideLikes">
+    </div>
+
+    <div class="setting">
+      <span>Disable Comments</span>
+      <input type="checkbox" id="disableComments">
+    </div>
+
+    <div class="setting">
+      <span>Disable Sharing</span>
+      <input type="checkbox" id="disableShare">
+    </div>
+
+    <div class="setting">
+      <span>Disable Download</span>
+      <input type="checkbox" id="disableDownload">
+    </div>
+
+    <div class="setting">
+      <span>Movo Exclusive</span>
+      <input type="checkbox" id="exclusive">
+    </div>
+
+  </div>
+
+  <button class="post-btn" onclick="uploadPost()">
+    Share Post
+  </button>
+
+</div>
+
+<div class="bottom-nav">
+
+  <i class="fa-solid fa-house" onclick="goHome()"></i>
+  <i class="fa-solid fa-magnifying-glass" onclick="goSearch()"></i>
+  <i class="fa-solid fa-compass" onclick="goExplore()"></i>
+  <i class="fa-regular fa-message" onclick="goMessages()"></i>
+  <i class="fa-regular fa-bell" onclick="goNotifications()"></i>
+
+</div>
+
+<script>
+
+let currentUser =
+JSON.parse(localStorage.getItem("movo_currentUser"));
+
+if(!currentUser){
+  window.location.href="auth.html";
+}
+
+let fileData = "";
+
+/* PREVIEW */
+function previewFile(event){
+
+  const file = event.target.files[0];
+
+  if(!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(){
+
+    fileData = reader.result;
+
+    const preview =
+    document.getElementById("preview");
+
+    if(file.type.startsWith("image")){
+
+      preview.innerHTML =
+      `<img src="${fileData}">`;
+
+    }else{
+
+      preview.innerHTML =
+      `<video src="${fileData}" controls></video>`;
+    }
+
+  };
+
+  reader.readAsDataURL(file);
+
+}
+
+/* UPLOAD */
+function uploadPost(){
+
+  if(!fileData){
+    alert("Please select an image or video.");
+    return;
+  }
+
+  let posts =
+  JSON.parse(localStorage.getItem("movo_posts")) || [];
+
+  const newPost = {
+
+    id: Date.now(),
+
+    user: currentUser.username,
+
+    img: fileData,
+
+    caption:
+      document.getElementById("caption").value,
+
+    likes: [],
+
+    comments: [],
+
+    shares: 0,
+
+    price:
+      document.getElementById("price").value || 0,
+
+    hideLikes:
+      document.getElementById("hideLikes").checked,
+
+    disableComments:
+      document.getElementById("disableComments").checked,
+
+    disableShare:
+      document.getElementById("disableShare").checked,
+
+    disableDownload:
+      document.getElementById("disableDownload").checked,
+
+    exclusive:
+      document.getElementById("exclusive").checked,
+
+    unlockedBy: [],
+
+    createdAt:
+      new Date().toISOString()
+
+  };
+
+  posts.unshift(newPost);
+
+  localStorage.setItem(
+    "movo_posts",
+    JSON.stringify(posts)
+  );
+
+  alert("Post uploaded successfully!");
+
+  window.location.href = "index.html";
+}
+
+/* NAVIGATION */
+function goHome(){
+  window.location.href="index.html";
+}
+
+function goSearch(){
+  window.location.href="search.html";
+}
+
+function goExplore(){
+  window.location.href="explore.html";
+}
+
+function goMessages(){
+  window.location.href="messages.html";
+}
+
+function goNotifications(){
+  window.location.href="notifications.html";
+}
+
+function goProfile(){
+  window.location.href="profile.html";
+}
+
+</script>
+
+</body>
+</html>

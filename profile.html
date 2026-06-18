@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movo Profile</title>
+
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+<style>
+
+body{
+  margin:0;
+  font-family:Arial;
+  background:#fafafa;
+  padding-bottom:70px;
+}
+
+/* TOP BAR */
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px;
+  background:white;
+  border-bottom:1px solid #eee;
+  position:sticky;
+  top:0;
+  z-index:100;
+}
+
+.logo{
+  font-weight:bold;
+  color:#1e73ff;
+}
+
+/* PROFILE */
+.profile{
+  background:white;
+  padding:20px;
+  text-align:center;
+  border-bottom:1px solid #eee;
+}
+
+.profile img{
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  border:3px solid #1e73ff;
+}
+
+.username{
+  font-weight:bold;
+  margin-top:10px;
+}
+
+.bio{
+  font-size:13px;
+  color:gray;
+}
+
+/* STATS */
+.stats{
+  display:flex;
+  justify-content:space-around;
+  margin-top:10px;
+}
+
+/* BUTTONS */
+.actions button{
+  padding:8px 14px;
+  border:none;
+  border-radius:20px;
+  margin:5px;
+  cursor:pointer;
+}
+
+.follow{
+  background:#1e73ff;
+  color:white;
+}
+
+.edit{
+  background:#eee;
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:2px;
+  margin-top:10px;
+}
+
+.grid img{
+  width:100%;
+  aspect-ratio:1/1;
+  object-fit:cover;
+}
+
+/* MENU */
+.menu{
+  position:absolute;
+  right:10px;
+  top:50px;
+  background:white;
+  box-shadow:0 2px 10px rgba(0,0,0,0.2);
+  border-radius:10px;
+  display:none;
+  flex-direction:column;
+}
+
+.menu button{
+  padding:10px;
+  border:none;
+  background:white;
+  text-align:left;
+  width:150px;
+}
+
+/* BOTTOM NAV */
+.bottom-nav{
+  position:fixed;
+  bottom:0;
+  width:100%;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:10px 0;
+  border-top:1px solid #eee;
+}
+
+.bottom-nav i{
+  font-size:20px;
+  cursor:pointer;
+}
+
+/* EDIT MODAL */
+.edit-modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+
+.edit-card{
+  width:90%;
+  max-width:380px;
+  background:white;
+  border-radius:16px;
+  padding:20px;
+}
+
+.edit-card input,
+.edit-card textarea{
+  width:100%;
+  box-sizing:border-box;
+  margin:8px 0;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:10px;
+}
+
+.edit-card textarea{
+  min-height:90px;
+  resize:none;
+}
+
+.edit-actions{
+  display:flex;
+  gap:10px;
+  margin-top:12px;
+}
+
+.edit-actions button{
+  flex:1;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">Profile</div>
+  <i class="fa-solid fa-ellipsis-vertical" onclick="toggleMenu()"></i>
+
+  <div class="menu" id="menu">
+    <button onclick="openEditProfile()">Edit Profile</button>
+    <button>Privacy</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="profile">
+
+  <img src="https://i.pravatar.cc/150?img=12">
+
+  <div class="username" id="username">User</div>
+  <div class="bio" id="bio">Welcome to Movo</div>
+
+  <div class="stats">
+    <div><b id="posts">0</b><br>Posts</div>
+    <div><b id="followers">0</b><br>Followers</div>
+    <div><b id="following">0</b><br>Following</div>
+  </div>
+
+  <div class="actions">
+    <button class="follow">Follow</button>
+    <button class="edit" onclick="openEditProfile()">Edit Profile</button>
+  </div>
+
+</div>
+
+<!-- GRID -->
+<div class="grid" id="grid"></div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="edit-modal">
+  <div class="edit-card">
+    <h3>Edit Profile</h3>
+
+    <input id="editName" placeholder="Name">
+    <input id="editUsername" placeholder="Username">
+    <textarea id="editBio" placeholder="Bio"></textarea>
+
+    <div class="edit-actions">
+      <button onclick="closeEditProfile()">Cancel</button>
+      <button onclick="saveProfile()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+
+  <i class="fa-solid fa-house" onclick="goHome()"></i>
+  <i class="fa-solid fa-magnifying-glass" onclick="goSearch()"></i>
+  <i class="fa-solid fa-compass" onclick="goExplore()"></i>
+  <i class="fa-regular fa-message" onclick="goMessages()"></i>
+  <i class="fa-regular fa-bell" onclick="goNotifications()"></i>
+
+</div>
+
+<script>
+
+let currentUser = JSON.parse(localStorage.getItem("movo_currentUser"));
+if(!currentUser){
+  window.location.href="auth.html";
+}
+
+/* USERS */
+let users = JSON.parse(localStorage.getItem("movo_users")) || [];
+
+let me = users.find(u => u.username === currentUser.username);
+
+if(!me){
+  me = {
+    username: currentUser.username,
+    followers: [],
+    following: [],
+    bio: "Welcome to Movo"
+  };
+  users.push(me);
+  localStorage.setItem("movo_users", JSON.stringify(users));
+}
+
+/* POSTS */
+let posts = JSON.parse(localStorage.getItem("movo_posts")) || [];
+let myPosts = posts.filter(p => p.user === me.username);
+
+/* UI UPDATE */
+function updateUI(){
+
+document.getElementById("username").innerText = me.username;
+document.getElementById("bio").innerText = me.bio || "";
+document.getElementById("posts").innerText = myPosts.length;
+document.getElementById("followers").innerText = me.followers.length;
+document.getElementById("following").innerText = me.following.length;
+
+}
+
+/* GRID */
+function loadGrid(){
+let box = document.getElementById("grid");
+box.innerHTML = "";
+
+myPosts.forEach(p=>{
+box.innerHTML += `<img src="${p.img}">`;
+});
+}
+
+/* MENU */
+function toggleMenu(){
+let menu = document.getElementById("menu");
+menu.style.display = menu.style.display === "flex" ? "none" : "flex";
+}
+
+/* EDIT PROFILE */
+function openEditProfile(){
+document.getElementById("editName").value = me.name || "";
+document.getElementById("editUsername").value = me.username || "";
+document.getElementById("editBio").value = me.bio || "";
+document.getElementById("editModal").style.display = "flex";
+}
+
+function closeEditProfile(){
+document.getElementById("editModal").style.display = "none";
+}
+
+function saveProfile(){
+
+me.name = document.getElementById("editName").value;
+me.username = document.getElementById("editUsername").value;
+me.bio = document.getElementById("editBio").value;
+
+localStorage.setItem("movo_users", JSON.stringify(users));
+localStorage.setItem("movo_currentUser", JSON.stringify(me));
+
+updateUI();
+closeEditProfile();
+}
+
+/* LOGOUT */
+function logout(){
+localStorage.removeItem("movo_currentUser");
+window.location.href="auth.html";
+}
+
+/* NAV */
+function goHome(){ location.href="index.html"; }
+function goSearch(){ location.href="search.html"; }
+function goExplore(){ location.href="explore.html"; }
+function goMessages(){ location.href="messages.html"; }
+function goNotifications(){ location.href="notifications.html"; }
+
+/* INIT */
+updateUI();
+loadGrid();
+
+</script>
+
+</body>
+</html>
